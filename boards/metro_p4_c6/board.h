@@ -21,4 +21,8 @@
 #define AIRLIFT_CS    23
 #define AIRLIFT_BUSY  CONFIG_BT_LE_HCI_UART_RTS_PIN // 21, aka ready
 
+// Join the strongest access point of a network, not the first heard (mesh
+// networks: one name, several access points). Costs ~1 s more per join.
+#define AIRLIFT_JOIN_STRONGEST 1
+
 #endif
