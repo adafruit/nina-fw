@@ -127,6 +127,9 @@ static esp_netif_recv_ret_t IRAM_ATTR apNetifInput_hook(void *input_netif_handle
 }
 
 static void _setupNTP(void) {
+  // Every join calls this; setting the mode of a running client trips an
+  // lwIP assert and resets the chip, so a second join never answered.
+  if (esp_sntp_enabled()) return;
   esp_sntp_setoperatingmode(SNTP_OPMODE_POLL);
   esp_sntp_setservername(0, (char*)"0.pool.ntp.org");
   esp_sntp_setservername(1, (char*)"1.pool.ntp.org");
