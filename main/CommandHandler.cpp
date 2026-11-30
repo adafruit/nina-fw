@@ -2599,7 +2599,10 @@ void CommandHandlerClass::updateGpio0Pin()
     }
 
     if (socketTypes[i] == TCP_MODE) {
-      if (tcpServers[i] && (tcpServers[i].hasClient() || tcpServers[i].accept())) {
+      // hasClient() keeps the pending connection for the host's next accept.
+      // NetworkServer::accept() would hand back a client that owns the
+      // socket, and discarding it here closed the connection unseen.
+      if (tcpServers[i] && tcpServers[i].hasClient()) {
         available = 1;
         break;
       } else if (tcpClients[i] && tcpClients[i].connected() && tcpClients[i].available()) {
