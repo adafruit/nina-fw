@@ -2,12 +2,12 @@
 # CMakeLists in this exact order for cmake to work correctly
 cmake_minimum_required(VERSION 3.16)
 
-if (BOARD STREQUAL "fruitjam_c6")
+if (BOARD STREQUAL "fruitjam_c6" OR BOARD STREQUAL "metro_p4_c6")
   set(IDF_TARGET esp32c6 CACHE STRING "Target ESP-IDF board")
 elseif (BOARD STREQUAL "esp32")
   set(IDF_TARGET esp32 CACHE STRING "Target ESP-IDF board")
 else ()
-  message(FATAL_ERROR "Unsupported BOARD: ${BOARD}. Supported boards are: fruitjam_c6, esp32")
+  message(FATAL_ERROR "Unsupported BOARD: ${BOARD}. Supported boards are: fruitjam_c6, metro_p4_c6, esp32")
 endif ()
 
 set(SDKCONFIG ${CMAKE_BINARY_DIR}/sdkconfig)

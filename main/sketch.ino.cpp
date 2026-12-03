@@ -228,6 +228,13 @@ void setupWiFi() {
   esp_bt_controller_mem_release(ESP_BT_MODE_BTDM);
   SPIS.begin();
 
+#ifdef AIRLIFT_JOIN_STRONGEST
+  // Scan every channel before joining, then take the strongest access point
+  // with that name (the default sort): the default fast scan joins the first
+  // one it hears, often a far node of a mesh network.
+  WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
+#endif
+
   esp_vfs_spiffs_conf_t conf = {
     .base_path = "/fs",
     .partition_label = "storage",

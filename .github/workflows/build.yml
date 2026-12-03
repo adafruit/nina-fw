@@ -25,6 +25,7 @@ jobs:
         board:
           - 'esp32'
           - 'fruitjam_c6'
+          - 'metro_p4_c6'
         build_type:
           - 'Release'
           - 'Debug'
