@@ -160,6 +160,18 @@ void _setupEventHandlers(void) {
   WiFi.onEvent(&CommandHandlerClass::onWiFiDisconnect, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
 }
 
+// Stops the station's connection attempt, if one is running. After a join
+// fails (a wrong password, say) the station keeps retrying without being
+// connected; WiFi.disconnect() returns early when it isn't connected, and
+// while it retries esp_wifi_set_config() refuses new settings ("sta is
+// connecting, cannot set config"), so the next join never started.
+// esp_wifi_disconnect() stops the attempt too; it ends with reason
+// ASSOC_LEAVE, which WiFi doesn't retry.
+static void _stopStation(void) {
+  WiFi.disconnect();
+  esp_wifi_disconnect();  // ESP_ERR_WIFI_NOT_STARTED before the first join: fine
+}
+
 static void _setupAfterWifiBegin(void) {
   _setupNTP();
   _setupEventHandlers();
@@ -259,6 +271,7 @@ int setNet(const uint8_t command[], uint8_t response[])
   memset(ssid, 0x00, sizeof(ssid));
   memcpy(ssid, &command[4], command[3]);
 
+  _stopStation();
   WiFi.begin(ssid);
   _setupAfterWifiBegin();
 
@@ -280,6 +293,7 @@ int setPassPhrase(const uint8_t command[], uint8_t response[])
   memcpy(ssid, &command[4], command[3]);
   memcpy(pass, &command[5 + command[3]], command[4 + command[3]]);
 
+  _stopStation();
   WiFi.begin(ssid, pass);
   _setupAfterWifiBegin();
 
@@ -301,6 +315,7 @@ int setKey(const uint8_t command[], uint8_t response[])
   memcpy(ssid, &command[4], command[3]);
   memcpy(key, &command[7 + command[3]], command[6 + command[3]]);
 
+  _stopStation();
   WiFi.begin(ssid, key);
 
   response[2] = 1; // number of parameters
@@ -990,7 +1005,7 @@ int disconnect(const uint8_t command[], uint8_t response[])
   response[3] = 1; // parameter 1 length
   response[4] = 1;
 
-  WiFi.disconnect();
+  _stopStation();
 
   return 6;
 }
